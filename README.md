@@ -61,3 +61,7 @@ Share the artifact with your club as **Contributors** so they can join, draw hos
 
 - Poster art is generated in the page from the title and genre. The page can't load images from other sites.
 - cinémaly links to Letterboxd film pages. It isn't affiliated with Letterboxd and doesn't scrape it.
+
+## License
+
+[MIT](LICENSE)
