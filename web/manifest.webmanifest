@@ -1,0 +1,16 @@
+{
+  "name": "cinémaly",
+  "short_name": "cinémaly",
+  "description": "A weekly movie club with a random host, a random genre, sealed first takes and Discord discussions.",
+  "start_url": "/#this-week",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14181d",
+  "theme_color": "#0d1014",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

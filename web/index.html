@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>cinémaly</title>
+<meta name="description" content="cinémaly is a weekly movie club: a random host and genre each week, sealed first takes, a Discord discussion, and second takes about what changed.">
+<meta name="theme-color" content="#0d1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="cinémaly">
+<meta property="og:title" content="cinémaly">
+<meta property="og:description" content="A weekly movie club with a random host, a random genre, sealed first takes and Discord discussions.">
+<meta property="og:image" content="/icons/og.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#this-week"><img src="/icons/mark.svg" width="30" height="30" alt=""><span id="clubName">cinémaly</span></a>
+  <nav aria-label="Sections" id="nav" hidden>
+    <a href="#this-week" data-r="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 9h16M8 5v4m8-4v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>This week</a>
+    <a href="#diary" data-r="diary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v16H4zm10 0h6v16h-6z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Diary</a>
+    <a href="#members" data-r="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c1.8.8 3 2.6 3.5 5.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Members</a>
+    <a href="#club" data-r="club"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2"/></svg>Club</a>
+  </nav>
+  <div class="me" id="me"></div>
+</div></header>
+<main id="app"><section class="band"><div class="wrap"><h1>Loading cinémaly…</h1></div></section></main>
+<footer><div class="wrap">cinémaly · Film data from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with Letterboxd or Discord.</div></footer>
+<div id="toast" hidden role="status"></div>
+<div id="copyBox" hidden><label for="copyTa"><b>Copy this into Discord</b></label><textarea id="copyTa" readonly></textarea><div class="row"><button class="btn" id="copyClose" type="button">Close</button></div></div>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
