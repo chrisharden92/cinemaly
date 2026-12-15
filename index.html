@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cinémaly</title>
+<meta name="claude:search" content="cinémaly, a movie club's weekly review site laid out like a film diary. Each week a random member is drawn as host and handed a random genre, then picks the film everyone watches, with a title lookup that fills in year, director, runtime, synopsis and a Letterboxd link. After watching, members have a set window to turn in a sealed first-take review that publishes only after the group's Discord meeting, then a day later add a second take showing what changed after the discussion. Dark poster-wall look with star ratings, rating-change badges, a ratings histogram, a diary of past weeks and member profiles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14181d;--bg2:#1b2027;--bg3:#272e37;--line:#303842;--ink:#e9ecef;--mute:#9ba7b3;--acc:#ff6a4d;--ok:#3fc8a6;--dc:#5865f2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:12px}
+p{margin:0 0 12px}
+a{color:var(--ink)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(28px,4vw,56px)}
+.alt{background:var(--bg2)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+header{background:#0d1014;border-bottom:1px solid var(--line);z-index:5}
+@media(min-width:900px){header{position:sticky;top:0}}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:62px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:Fraunces,Georgia,serif;font-weight:800;font-size:21px;text-decoration:none;margin-right:auto;padding-block:8px}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav a{padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);background:var(--bg3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:6px;border:0;background:var(--bg3);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(1.15)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--acc);color:#1d0b06}
+.btn.dc{background:var(--dc);color:#fff}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.btn.big{min-height:56px;font-size:17px;padding-inline:26px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero{position:relative}
+.hero .in{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:clamp(20px,4vw,52px);padding-block:clamp(28px,5vw,64px);align-items:start}
+.hero .in2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);padding-block:clamp(32px,6vw,80px);align-items:center}
+@media(max-width:720px){.hero .in,.hero .in2{grid-template-columns:minmax(0,1fr)}.hero .poster{max-width:190px}}
+.kick{color:var(--mute);font-weight:600;margin-bottom:10px}
+.lede{font-size:18px;max-width:60ch;margin-top:14px}
+.title .yr{font-family:Inter,sans-serif;font-weight:400;font-size:.5em;color:var(--mute)}
+.meta{color:var(--mute);margin-top:12px}.meta b{color:var(--ink)}
+.genre{font-size:18px;margin-bottom:8px}.genre b{color:var(--acc)}
+.hostline{display:flex;align-items:center;gap:10px;margin-top:14px}
+blockquote{margin:16px 0 0;padding-left:14px;border-left:3px solid var(--line);font-style:italic;color:#cfd6dd;max-width:62ch;white-space:pre-wrap}
+.meet{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;font-weight:500}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--bg3);font-size:14px;font-weight:600}
+.pill.ok{background:var(--ok);color:#06231c}.pill.live{background:var(--acc);color:#1d0b06}
+.poster{aspect-ratio:2/3;border-radius:6px;overflow:hidden;box-shadow:0 22px 50px #0009,inset 0 0 0 1px #ffffff22;background:var(--bg3)}
+.poster svg{display:block;width:100%;height:100%}
+.av{display:inline-grid;place-items:center;border-radius:50%;font-weight:700;color:#11151a;flex:none;font-size:14px}
+.machine{background:#0d1014;border-radius:10px;padding:22px;box-shadow:0 22px 50px #0008;position:relative}
+.machine:before,.machine:after{content:"";position:absolute;left:10px;right:10px;height:10px;background:repeating-linear-gradient(90deg,#2b323b 0 14px,transparent 14px 26px);border-radius:2px}
+.machine:before{top:6px}.machine:after{bottom:6px}
+.slots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0 18px}
+.slot{background:var(--bg2);border-radius:8px;padding:16px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 1px var(--line)}
+.slot span{color:var(--mute);font-size:14px;font-weight:600}
+.slot b{font-family:Fraunces,Georgia,serif;font-size:clamp(22px,3vw,30px);line-height:1.1;overflow-wrap:anywhere}
+.slot.hit{box-shadow:inset 0 0 0 2px var(--acc)}
+@media(prefers-reduced-motion:no-preference){.slot.hit b{animation:pop .4s}@keyframes pop{50%{transform:scale(1.08)}}}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+form label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type=text],input[type=url],input[type=number],input[type=time],input[type=datetime-local],select,textarea{width:100%;min-height:44px;padding:10px 12px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.hero input,.hero textarea{background:#0d1014cc}
+textarea{resize:vertical;line-height:1.5}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.chk{display:flex!important;align-items:center;gap:10px;font-weight:500!important;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.sin{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.sb{background:none;border:0;padding:4px;cursor:pointer;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:6px}
+.rv{margin-left:10px;color:var(--mute);font-size:14px}
+.tog{background:var(--bg3);border:0;border-radius:99px;min-height:44px;padding:8px 16px;display:inline-flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+.tog[aria-pressed=true]{background:#ff6a4d26;color:var(--acc)}
+.tog svg{width:18px;height:18px}
+.card{background:var(--bg2);border-radius:10px;padding:20px;box-shadow:inset 0 0 0 1px var(--line)}
+.sealed{position:relative;background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,#1f252d 14px 28px)}
+.seal{display:inline-block;background:var(--acc);color:#1d0b06;font-weight:700;border-radius:4px;padding:2px 10px;font-size:14px;margin-bottom:10px}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.tl li span.n{flex:1}
+.st{font-size:14px;font-weight:600;color:var(--mute)}.st.ok{color:var(--ok)}
+.meter{height:8px;background:var(--bg3);border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.rev{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:20px 0;border-top:1px solid var(--line)}
+.rh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--mute);margin-bottom:6px}
+.rh b{color:var(--ink)}
+.rt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px}
+.stats{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+@media(max-width:640px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stats .hist{grid-column:1/-1}}
+.big{font-family:Fraunces,Georgia,serif;font-size:clamp(48px,8vw,84px);font-weight:800;line-height:1;color:var(--acc)}
+.hist{display:flex;align-items:flex-end;gap:4px;height:90px}
+.hist div{flex:1;background:#55606c;border-radius:2px 2px 0 0;min-height:2px}
+.hist div.on{background:var(--acc)}
+.hl{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:4px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+.after{margin-top:14px;padding:14px 16px;border-radius:8px;background:#3fc8a61a}
+.after h4{margin:0 0 6px;font-size:15px;color:var(--ok);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.delta{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--bg3);color:var(--ink)}
+.delta.up{background:var(--ok);color:#06231c}.delta.down{background:var(--acc);color:#1d0b06}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.tag{font-size:13px;padding:2px 10px;border-radius:99px;background:var(--bg3)}
+.lbl{font-weight:600;font-size:14px;margin:16px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tl-row{display:flex;gap:8px}.tl-row input{flex:1}
+.look{margin-top:10px;padding:12px;border-radius:8px;background:#0d1014cc;box-shadow:inset 0 0 0 1px var(--line)}
+.matches{display:grid;gap:8px}
+.match{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;min-height:44px;border-radius:6px;border:0;background:var(--bg3);cursor:pointer}
+.match:hover{box-shadow:inset 0 0 0 2px var(--acc)}
+.match span{font-size:14px;color:var(--mute)}
+.match .fit.yes{color:var(--ok)}.match .fit.no{color:var(--acc)}
+.syn{max-width:62ch;margin-top:12px}
+.timer{font-weight:700;color:var(--acc);font-size:18px}
+.st.wip{color:var(--acc)}
+h3.sub{font-size:20px;margin:0 0 10px}
+h3.sub~h3.sub{margin-top:28px}
+.steps div{padding:16px;border-radius:8px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
+.steps div.now{box-shadow:inset 0 0 0 2px var(--acc)}
+.steps div.done{opacity:.6}
+.steps b{display:block;font-family:Fraunces,Georgia,serif;font-size:19px;margin-bottom:4px}
+.steps p{margin:0;color:var(--mute);font-size:14px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.dcard{text-decoration:none;display:flex;flex-direction:column;gap:4px}
+.dcard .poster{margin-bottom:8px;box-shadow:0 10px 24px #0007}
+.dcard:hover .poster{box-shadow:0 0 0 3px var(--acc)}
+.dcard b{font-size:15px;line-height:1.3}
+.dcard span{font-size:14px;color:var(--mute)}
+.figs{display:flex;flex-wrap:wrap;gap:clamp(20px,5vw,64px);margin:18px 0 30px}
+.figs div b{display:block;font-family:Fraunces,Georgia,serif;font-size:clamp(34px,5vw,48px);line-height:1}
+.figs div span{color:var(--mute);font-size:14px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mc{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
+.mc h3{font-size:20px}
+.mc .nums{display:flex;gap:18px;margin-top:10px;font-size:14px;color:var(--mute)}
+.mc .nums b{display:block;color:var(--ink);font-size:18px}
+.gbar{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr) 28px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.gbar i{display:block;height:14px;background:var(--acc);border-radius:2px}
+.note{background:#ff6a4d1f;border-radius:6px;padding:10px 14px;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#11151a;padding:12px 18px;border-radius:8px;font-weight:600;max-width:calc(100vw - 32px);z-index:9;box-shadow:0 10px 30px #0008}
+#copyBox{position:fixed;inset:auto 16px 16px;max-width:560px;margin:auto;background:var(--bg2);padding:16px;border-radius:10px;z-index:9;box-shadow:0 10px 40px #000a}
+#copyBox textarea{height:160px}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#this-week"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#ff6a4d"/><circle cx="15" cy="15" r="3" fill="#0d1014"/><circle cx="15" cy="7.5" r="3.6" fill="#0d1014"/><circle cx="15" cy="22.5" r="3.6" fill="#0d1014"/><circle cx="7.5" cy="15" r="3.6" fill="#0d1014"/><circle cx="22.5" cy="15" r="3.6" fill="#0d1014"/></svg><span id="clubName">cinémaly</span></a>
+  <nav aria-label="Sections">
+    <a href="#this-week" data-r="week">This week</a>
+    <a href="#diary" data-r="diary">Diary</a>
+    <a href="#members" data-r="members">Members</a>
+    <a href="#club" data-r="club">Club setup</a>
+  </nav>
+</div></header>
+<main id="app"><section class="band"><div class="wrap"><h1>Connecting to the club…</h1></div></section></main>
+<footer><div class="wrap">First takes are written privately and sealed, then copied to the club's wall after the meeting wraps. Second takes open after the discussion.</div></footer>
+<div id="toast" hidden role="status"></div>
+<div id="copyBox" hidden><label for="copyTa"><b>Copy this into Discord</b></label><textarea id="copyTa" readonly></textarea><div class="row"><button class="btn" id="copyClose" type="button">Close</button></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\/[^\s]+$/i.test(String(u||''))?String(u):'';
+const GENRES=['Horror','Science fiction','Film noir','Western','Romantic comedy','Musical','Documentary','Animation','Heist','Martial arts','Coming-of-age','Courtroom drama','War','Cult classic','Foreign language','Silent era','Disaster','Sports','Whodunit','Neo-noir','Body horror','Space opera','Period drama','Satire','Mockumentary','Psychological thriller','Road movie','Fantasy','Slasher','Directorial debut','Best Picture winner','Made before 1970','Stop-motion','Spy thriller','Survival','Political thriller','Dark comedy','Monster movie','Time travel','Bollywood'];
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const TAGS=['Caught things I missed','Understand it better','Appreciate it more','Like it less','Changed my mind','Still feel the same'];
+const STEPS=()=>[['Draw','A random member becomes host and gets a random genre.'],['Pick','The host chooses a film in that genre and sets the Discord meeting.'],['Watch, then first take',`Once you’ve watched, you have ${firstH()} hours to turn in a sealed first take, before hearing anyone else.`],['Meet on Discord','Talk it through together in voice.'],['First takes go live','When the meeting wraps, everyone’s first take publishes.'],['Second take',`${reflH()?reflH()+' hours after the meeting':'After the meeting'}, add what changed once you heard everyone out.`]];
+const S={db:null,user:null,me:null,owner:false,admin:false,canWrite:true,status:'connecting',settings:{},members:{},weeks:{},reviews:{},reflections:{},turned:{},mine:{},names:{},ready:{},forms:{},busy:new Set(),stale:false,spinning:false,pending:false,editFilm:null,editing:null,sample:null,sampleSearch:false,look:{},lookOK:false};
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const monday=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const curWeek=()=>ymd(monday());
+const fmtDay=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const fmtWhen=ms=>new Date(ms).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const toLocalInput=ms=>{if(!ms)return'';const d=new Date(ms);return`${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const mins=()=>Math.max(15,Number(S.settings.meetMins)||120);
+const revealAt=w=>w&&w.meetingAt?w.meetingAt+mins()*6e4:0;
+const revealed=w=>!!w&&(!!w.revealed||(!!w.meetingAt&&Date.now()>=revealAt(w)));
+const firstH=()=>Math.min(168,Math.max(1,Number(S.settings.firstHrs)||24));
+const reflH=()=>{const n=Number(S.settings.reflectHrs??24);return Number.isFinite(n)?Math.min(168,Math.max(0,n)):24};
+const deadline=(w,at)=>at?Math.min(at+firstH()*36e5,w.meetingAt||Infinity,w.wrappedAt||Infinity):0;
+const meetEnd=w=>w.wrappedAt?Math.min(w.wrappedAt,revealAt(w)||w.wrappedAt):revealAt(w);
+const reflectAt=w=>meetEnd(w)+reflH()*36e5;
+const hasBody=r=>!!r&&(Number(r.rating)>0||String(r.text||'').trim().length>0);
+const left=ms=>until(ms).replace(/^in /,'')+' left';
+const until=ms=>{let d=ms-Date.now();if(d<=0)return'now';const t=Math.ceil(d/6e4),D=Math.floor(t/1440),H=Math.floor(t%1440/60),M=t%60;return'in '+(D?`${D} day${D>1?'s':''} ${H} h`:H?(M?`${H} h ${M} min`:`${H} h`):`${M} min`)};
+const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const nm=id=>S.names[id]||'Someone';
+const genres=()=>Array.isArray(S.settings.genres)&&S.settings.genres.length?S.settings.genres.map(String):GENRES;
+const weekNum=id=>Object.keys(S.weeks).filter(k=>k<=id).length+(S.weeks[id]?0:1);
+const fmtR=r=>{r=Number(r)||0;if(!r)return'';const w=Math.floor(r/2);return(w?w:'')+(r%2?'½':'')};
+const txtStars=r=>'★'.repeat(Math.floor((Number(r)||0)/2))+((Number(r)||0)%2?'½':'');
+
+const avatar=(id,size=40)=>{const n=nm(id);const ini=(n.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2)||'?').toUpperCase();return`<span class="av" style="width:${size}px;height:${size}px;background:hsl(${hash(id)%360} 62% 70%)" aria-hidden="true">${esc(ini)}</span>`};
+let clip=0;
+const P='12,1.8 15,8.7 22.6,9.3 16.8,14.2 18.6,21.6 12,17.6 5.4,21.6 7.2,14.2 1.4,9.3 9,8.7';
+const HEART='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.2 0 3.8 1.3 5.4 3.2 1.6-1.9 3.2-3.2 5.4-3.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
+const LOOP='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a7 7 0 0 1 12-5l2-2v6h-6l2.3-2.3A5 5 0 0 0 6 12zm16 0a7 7 0 0 1-12 5l-2 2v-6h6l-2.3 2.3A5 5 0 0 0 18 12z" fill="currentColor"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z" fill="currentColor"/></svg>';
+function stars(r,h=16){r=Math.max(0,Math.min(10,Number(r)||0));if(!r)return'';const id='c'+(++clip);return`<svg viewBox="0 0 120 24" width="${h*5}" height="${h}" role="img" aria-label="${r/2} out of 5 stars"><defs><clipPath id="${id}"><rect width="${r/10*120}" height="24"/></clipPath></defs><g clip-path="url(#${id})">${[0,1,2,3,4].map(i=>`<polygon points="${P}" transform="translate(${i*24} 0)" fill="#ff6a4d"/>`).join('')}</g></svg>`}
+function starInput(r,wid,kind='rev'){return`<div class="sin" role="group" aria-label="Your rating">`+[1,2,3,4,5].map(i=>{const f=r>=i*2?1:r==i*2-1?.5:0;const id='s'+(++clip);return`<button type="button" class="sb" data-act="star" data-kind="${kind}" data-id="${esc(wid)}" data-star="${i}" aria-label="${i} star${i>1?'s':''}"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><polygon points="${P}" fill="#3a434e"/><defs><clipPath id="${id}"><rect width="${f*24}" height="24"/></clipPath></defs><polygon points="${P}" fill="#ff6a4d" clip-path="url(#${id})"/></svg></button>`}).join('')+`<span class="rv">${r?fmtR(r)+' of 5 · tap again for a half':'Tap a star; tap again for a half'}</span></div>`}
+
+function poster(title,genre,year){
+  const h=hash(genre||'x')%360,k=hash((title||'')+(genre||'')),m=k%4;
+  const c1=`hsl(${h} 50% 32%)`,c2=`hsl(${(h+30)%360} 55% 11%)`,ac=`hsl(${(h+160)%360} 78% 64%)`,lt=`hsl(${h} 70% 82%)`,g='g'+(++clip),sh='h'+clip;
+  let art='';
+  if(m===0)art=`<circle cx="104" cy="128" r="56" fill="${ac}"/><path d="M0 170 Q55 132 105 162 T200 150 V300 H0Z" fill="${c2}"/><path d="M0 196 Q70 168 132 192 T200 186 V300 H0Z" fill="#000" opacity=".45"/>`;
+  else if(m===1)art=[92,72,52,32].map((r,i)=>`<circle cx="100" cy="124" r="${r}" fill="none" stroke="${i%2?lt:ac}" stroke-width="11" opacity="${.95-i*.16}"/>`).join('')+`<circle cx="100" cy="124" r="14" fill="${lt}"/>`;
+  else if(m===2)art=[0,1,2,3,4,5].map(i=>`<path d="M${-70+i*52} 300 L${36+i*52} 24 L${58+i*52} 24 L${-48+i*52} 300Z" fill="${i%2?ac:lt}" opacity=".75"/>`).join('');
+  else art=`<circle cx="152" cy="58" r="20" fill="${lt}"/><rect x="18" y="104" width="52" height="196" fill="#000" opacity=".4"/><rect x="78" y="64" width="62" height="236" fill="#000" opacity=".6"/><rect x="148" y="124" width="40" height="176" fill="#000" opacity=".35"/>`+[...Array(12)].map((_,i)=>`<rect x="${88+(i%3)*16}" y="${80+Math.floor(i/3)*28}" width="8" height="12" fill="${ac}"/>`).join('');
+  const words=String(title||genre||'').toUpperCase().split(/\s+/).filter(Boolean),L=[];let cur='';
+  for(const w of words){if(cur&&(cur+' '+w).length>11){L.push(cur);cur=w}else cur=(cur+' '+w).trim()}
+  if(cur)L.push(cur);
+  const lines=L.slice(0,4),fs=lines.length>2?20:25,top=272-(lines.length-1)*(fs+2);
+  const txt=lines.map((l,i)=>`<text x="100" y="${top+i*(fs+2)}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="${fs}" fill="#fff"${l.length>11?' textLength="182" lengthAdjust="spacingAndGlyphs"':''}>${esc(l)}</text>`).join('');
+  return`<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Poster art for ${esc(title||genre||'')}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="${sh}" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient></defs><rect width="200" height="300" fill="url(#${g})"/>${art}<rect width="200" height="300" fill="url(#${sh})"/>${year?`<text x="14" y="24" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#fff" opacity=".8">${esc(year)}</text>`:''}${txt}</svg>`;
+}
+const bd=h=>`background:radial-gradient(120% 90% at 85% 0%,hsl(${h} 50% 26%),transparent 62%),radial-gradient(90% 90% at 0% 100%,hsl(${(h+40)%360} 45% 16%),transparent 70%),var(--bg)`;
+
+/* ---------- views ---------- */
+function route(){const h=location.hash.slice(1);if(/^week-\d{4}-\d{2}-\d{2}$/.test(h))return{v:'week',id:h.slice(5),cur:h.slice(5)===curWeek()};if(['diary','members','club'].includes(h))return{v:h};return{v:'week',id:curWeek(),cur:true}}
+function steps(stage){return`<section class="band"><div class="wrap"><h2>How a club week works</h2><div class="steps">${STEPS().map(([t,d],i)=>`<div class="${i<stage?'done':i===stage?'now':''}"><b>${t}</b><p>${d}</p></div>`).join('')}</div></div></section>`}
+function statusView(){
+  const m={connecting:['Connecting to the club…','Loading members, picks and reviews.'],slow:['Still connecting','The club’s data can’t be reached yet. It will appear here as soon as it loads.'],nodb:['Sign in to join the club','This page keeps the club’s picks and reviews in shared storage. Open it on claude.ai while signed in to see the club, join, and write reviews.']}[S.status];
+  return`<section class="hero" style="${bd(14)}"><div class="wrap in2"><div><h1>${m[0]}</h1><p class="lede">${m[1]}</p></div><div class="poster" style="max-width:220px">${poster('cinémaly','Film noir')}</div></div></section>`+steps(-1);
+}
+function joinForm(compact){
+  const me=S.members[S.me]||{},v={...me,...S.forms.join};
+  return`<form class="${compact?'':'card'}" data-key="join" style="margin-top:16px">${compact?'<h3>Join the club</h3>':''}
+  <div class="grid2"><div><label for="jDiscord">Discord username</label><input type="text" id="jDiscord" data-f="discord" maxlength="40" value="${esc(v.discord||'')}" placeholder="e.g. reelfan"></div>
+  <div><label for="jFav">All-time favourite film</label><input type="text" id="jFav" data-f="fav" maxlength="80" value="${esc(v.fav||'')}"></div></div>
+  <div class="row"><button type="button" class="btn pri" data-act="join">${S.members[S.me]?'Save profile':'Join the club'}</button></div></form>`;
+}
+function drawHero(id,n,span){
+  const mem=Object.keys(S.members),isMem=!!S.members[S.me],can=S.canWrite&&isMem&&!!S.ready.members;
+  return`<section class="hero" style="${bd(8)}"><div class="wrap in2"><div>
+  <p class="kick">Week ${n} · ${esc(span)}</p><h1>Who’s hosting this week?</h1>
+  <p class="lede">One member is drawn at random and handed a random genre. They pick the film; everyone watches, writes a sealed review, and meets on Discord.</p>
+  <p class="mute">${mem.length?`${mem.length} member${mem.length>1?'s':''} in the draw. Whoever has hosted least goes first, and last week’s host sits out.`:'Nobody has joined yet. Join below to get in the draw.'}</p>
+  ${!isMem&&S.canWrite&&S.me?joinForm(true):''}
+  </div><div class="machine"><div class="slots"><div class="slot"><span>Host</span><b id="slotHost">?</b></div><div class="slot"><span>Genre</span><b id="slotGenre">?</b></div></div>
+  <button type="button" class="btn pri big" data-act="spin" data-id="${id}"${can&&mem.length?'':' disabled'}>Draw host and genre</button>
+  ${!S.canWrite?'<p class="mute small" style="margin:10px 0 0">You can view this club but not change it.</p>':!isMem?'<p class="mute small" style="margin:10px 0 0">Join the club to draw.</p>':''}
+  </div></div></section>`;
+}
+const lbUrl=u=>/^https:\/\/(www\.)?letterboxd\.com\/film\/[a-z0-9-]+\/?$/i.test(String(u||''))?String(u):'';
+const lbSearch=t=>'https://letterboxd.com/search/films/'+encodeURIComponent(String(t||'').trim())+'/';
+function lookHtml(id){
+  const L=S.look[id];
+  if(!S.sample)return'';
+  if(!L)return`<div class="look" id="look"><p class="mute small" style="margin:0">Type a title, then look it up to fill in the year, director, runtime, synopsis and Letterboxd link.</p></div>`;
+  if(L.status==='picked')return`<div class="look" id="look"><p class="small" style="margin:0">Filled in from <b>${esc(L.picked)}</b>. Check the details below${S.sampleSearch?'':'; they come from Claude’s memory, not a live search'}.</p></div>`;
+  const head=L.status==='busy'?`<p class="mute small" style="margin:0">Looking up “${esc(L.q)}”…</p>`:L.status==='err'?`<p class="small" style="margin:0">${esc(L.msg)}</p>`:L.matches.length?`<p class="mute small" style="margin:0 0 8px">Pick the right film to fill in the form:</p>`:`<p class="small" style="margin:0">No film matched “${esc(L.q)}”. Check the spelling, or fill the form in yourself.</p>`;
+  const g=String(S.weeks[id]?.genre||'');
+  return`<div class="look" id="look">${head}${L.status==='ok'?`<div class="matches">${L.matches.map((m,i)=>`<button type="button" class="match" data-act="usePick" data-id="${id}" data-i="${i}"><b>${esc(m.title)}</b><span>${[m.year,m.director,m.runtime?m.runtime+' min':''].filter(Boolean).map(esc).join(' · ')}</span>${g?`<span class="fit ${m.fitsGenre?'yes':'no'}">${m.fitsGenre?'Fits':'May not fit'} ${esc(g)}${m.genreNote?': '+esc(m.genreNote):''}</span>`:''}</button>`).join('')}</div>`:''}</div>`;
+}
+function paintLook(id){const el=document.getElementById('look');if(el)el.outerHTML=lookHtml(id)}
+let lookTimer=null,lookSeq=0;
+async function lookup(id,q){
+  q=String(q||'').trim();
+  if(!S.sample||q.length<2)return;
+  const prev=S.look[id];if(prev&&prev.q===q&&prev.status!=='err')return;
+  const seq=++lookSeq,g=String(S.weeks[id]?.genre||'');
+  S.look[id]={q,status:'busy',matches:[]};paintLook(id);
+  const prompt=`You fill in film details for a movie club's weekly pick. The host typed: ${JSON.stringify(q)}. This week's genre is ${JSON.stringify(g)}.
+Find up to 4 released feature films that best match what they typed, most likely first. For each, find its film page on Letterboxd (a URL of the form https://letterboxd.com/film/<slug>/) if you can.
+Reply with JSON only, no other text, in exactly this shape:
+{"matches":[{"title":"Exact title","year":"YYYY","director":"Name","runtime":120,"synopsis":"One or two spoiler-free sentences.","letterboxd":"https://letterboxd.com/film/slug/ or empty string","fitsGenre":true,"genreNote":"a few words on how it fits the genre"}]}
+If nothing plausible matches, reply {"matches":[]}.`;
+  try{
+    const r=await S.sample.json(prompt,{webSearch:S.sampleSearch});
+    if(seq!==lookSeq)return;
+    const arr=Array.isArray(r?.matches)?r.matches:[];
+    const matches=arr.slice(0,4).map(m=>({title:String(m?.title||'').slice(0,120),year:String(m?.year||'').replace(/\D/g,'').slice(0,4),director:String(m?.director||'').slice(0,80),runtime:String(parseInt(m?.runtime)||'').slice(0,3),synopsis:String(m?.synopsis||'').slice(0,400),letterboxd:lbUrl(m?.letterboxd),fitsGenre:!!m?.fitsGenre,genreNote:String(m?.genreNote||'').slice(0,80)})).filter(m=>m.title);
+    S.look[id]={q,status:'ok',matches};S.lookOK=true;
+  }catch(e){
+    if(seq!==lookSeq)return;
+    if(e&&e.code==='not_granted'){S.sample=null;S.look[id]=null;return schedule()}
+    S.look[id]={q,status:'err',matches:[],msg:e&&e.code==='rate_limited'?'Lookups are paused for a moment. Try again shortly, or fill the form in yourself.':'Couldn’t look that up. Try again, or fill the form in yourself.'};
+  }
+  paintLook(id);
+}
+function filmForm(id,w){
+  const f=w.film||{},k='film-'+id,v={title:f.title||'',year:f.year||'',director:f.director||'',runtime:f.runtime||'',synopsis:f.synopsis||'',link:f.link||'',note:f.note||'',meet:toLocalInput(w.meetingAt),event:w.discordEvent||'',...S.forms[k]};
+  return`<form data-key="${k}" style="max-width:640px">
+  <label for="fTitle">Film title</label><div class="tl-row"><input type="text" id="fTitle" data-f="title" maxlength="120" value="${esc(v.title)}" autocomplete="off" required>${S.sample?`<button type="button" class="btn" data-act="lookBtn" data-id="${id}">Look it up</button>`:''}</div>
+  ${lookHtml(id)}
+  <div class="grid2"><div><label for="fYear">Year</label><input type="number" id="fYear" data-f="year" min="1880" max="2100" value="${esc(v.year)}"></div>
+  <div><label for="fDir">Director</label><input type="text" id="fDir" data-f="director" maxlength="80" value="${esc(v.director)}"></div>
+  <div><label for="fRun">Runtime (min)</label><input type="number" id="fRun" data-f="runtime" min="1" max="999" value="${esc(v.runtime)}"></div></div>
+  <label for="fSyn">Synopsis (spoiler-free)</label><textarea id="fSyn" data-f="synopsis" rows="3" maxlength="400">${esc(v.synopsis)}</textarea>
+  <label for="fNote">Why this one?</label><textarea id="fNote" data-f="note" rows="3" maxlength="600">${esc(v.note)}</textarea>
+  <div class="grid2"><div><label for="fMeet">Discord meeting</label><input type="datetime-local" id="fMeet" data-f="meet" value="${esc(v.meet)}"></div>
+  <div><label for="fEvent">Discord event link (optional)</label><input type="url" id="fEvent" data-f="event" maxlength="300" placeholder="https://discord.com/events/…" value="${esc(v.event)}"></div></div>
+  <label for="fLink">Letterboxd page</label><input type="url" id="fLink" data-f="link" maxlength="300" placeholder="https://letterboxd.com/film/…" value="${esc(v.link)}">
+  <div class="row"><button type="button" class="btn pri" data-act="film" data-id="${id}">${w.film?'Save changes':'Lock in the pick'}</button>${w.film?`<button type="button" class="btn ghost" data-act="cancelFilm" data-id="${id}">Cancel</button>`:''}</div></form>`;
+}
+function pickHero(id,w,n,span){
+  const mine=w.hostId===S.me,can=S.canWrite&&(mine||S.admin),g=String(w.genre||'');
+  return`<section class="hero" style="${bd(hash(g)%360)}"><div class="wrap in">
+  <div class="poster">${poster(w.film?.title||g,g,w.film?.year)}</div><div>
+  <p class="kick">Week ${n} · ${esc(span)}</p><p class="genre">This week’s genre: <b>${esc(g)}</b></p>
+  <h1>${w.film?'Edit the pick':mine?'You’re hosting. Choose the film.':esc(nm(w.hostId))+' is choosing the film'}</h1>
+  <div class="hostline">${avatar(w.hostId,32)}<span>Host: <b>${esc(nm(w.hostId))}</b></span></div>
+  ${can?filmForm(id,w):'<p class="mute" style="margin-top:16px">The pick appears here as soon as it’s locked in.</p>'}
+  ${can&&!w.film?`<div class="row"><button type="button" class="btn ghost" data-act="redraw" data-id="${id}">Redraw host and genre</button></div>`:''}
+  </div></div></section>`;
+}
+function discordLinks(w){
+  const inv=safe(S.settings.discordInvite),vc=safe(S.settings.voiceLink),ev=safe(w.discordEvent);
+  const a=(u,t,c)=>`<a class="btn ${c}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+  const out=(vc?a(vc,'Join the voice chat','dc'):'')+(ev?a(ev,'Discord event',vc?'ghost':'dc'):'')+(inv?a(inv,vc||ev?'Club Discord':'Open the club Discord',vc||ev?'ghost':'dc'):'');
+  return out||`<a class="btn ghost" href="#club">Connect your Discord</a>`;
+}
+function filmHero(id,w,n,span){
+  const f=w.film,rv=revealed(w),ctl=S.canWrite&&(w.hostId===S.me||S.admin),g=String(w.genre||'');
+  const st=rv?`<span class="pill ok">${Date.now()>=reflectAt(w)?'Second takes are open':'First takes are live'}</span>`:w.meetingAt&&Date.now()>=w.meetingAt?'<span class="pill live">Meeting on now</span>':w.meetingAt?`<span class="pill">Meeting ${esc(until(w.meetingAt))}</span>`:'';
+  return`<section class="hero" style="${bd(hash(g)%360)}"><div class="wrap in">
+  <div class="poster">${poster(f.title,g,f.year)}</div><div>
+  <p class="kick">Week ${n} · ${esc(span)} · ${esc(g)}</p>
+  <h1 class="title">${esc(f.title)}${f.year?` <span class="yr">${esc(f.year)}</span>`:''}</h1>
+  ${f.director||f.runtime?`<p class="meta">${f.director?'Directed by <b>'+esc(f.director)+'</b>':''}${f.director&&f.runtime?' · ':''}${f.runtime?esc(f.runtime)+' min':''}</p>`:''}
+  ${f.synopsis?`<p class="syn">${esc(f.synopsis)}</p>`:''}
+  <div class="hostline">${avatar(w.hostId,32)}<span>Picked by <b>${esc(nm(w.hostId))}</b></span></div>
+  ${f.note?`<blockquote>${esc(f.note)}</blockquote>`:''}
+  <div class="meet">${st}${w.meetingAt?`<span>${esc(fmtWhen(w.meetingAt))} on Discord</span>`:''}</div>
+  <div class="row">${discordLinks(w)}<button type="button" class="btn" data-act="${rv?'copyRecap':'copyPost'}" data-id="${id}">${rv?'Copy takes recap for Discord':'Copy Discord announcement'}</button>${safe(f.link)?`<a class="btn ghost" href="${esc(f.link)}" target="_blank" rel="noopener">${/^https:\/\/(www\.)?letterboxd\.com\//i.test(f.link)?'On Letterboxd':'Film page'}</a>`:''}</div>
+  ${ctl?`<div class="row">${!rv?`<button type="button" class="btn ghost" data-act="wrap" data-id="${id}">Wrap meeting and publish first takes</button>`:''}<button type="button" class="btn ghost" data-act="editFilm" data-id="${id}">Edit pick</button></div>`:''}
+  </div></div></section>`;
+}
+const revBase=id=>S.reviews[id+'__'+S.me]||S.mine['review-'+id]||{};
+const reflBase=id=>S.reflections[id+'__'+S.me]||{rating:Number(S.reviews[id+'__'+S.me]?.rating)||0,tags:[],thanks:[]};
+const fvK=(kind,id)=>({...(kind==='refl'?reflBase(id):revBase(id)),...S.forms[kind+'-'+id]});
+const fv=id=>fvK('rev',id);
+const gate=()=>!S.me?'<p class="mute">Sign in to write a review.</p>':!S.canWrite?'<p class="mute">You have view-only access to this club.</p>':!S.members[S.me]?'<p class="mute">Join the club to review.</p>'+joinForm(false):'';
+function revForm(id){
+  const v=fv(id),m=S.mine['review-'+id];
+  return`<form class="card" data-key="rev-${id}">${starInput(Number(v.rating)||0,id)}
+  <div class="row" style="margin-top:8px"><button type="button" class="tog" data-act="tog" data-kind="rev" data-f="liked" data-id="${id}" aria-pressed="${!!v.liked}">${HEART} Liked it</button><button type="button" class="tog" data-act="tog" data-kind="rev" data-f="rewatch" data-id="${id}" aria-pressed="${!!v.rewatch}">${LOOP} Rewatch</button></div>
+  <label for="rText">Your first take</label><textarea id="rText" data-f="text" rows="7" maxlength="6000" placeholder="Straight after watching, on your own: what landed, what confused you, how it made you feel.">${esc(v.text||'')}</textarea>
+  <label class="chk"><input type="checkbox" id="rSpoil" data-f="spoiler"${v.spoiler?' checked':''}> Contains spoilers</label>
+  <div class="row"><button type="button" class="btn pri" data-act="seal" data-id="${id}">Turn in sealed</button><button type="button" class="btn ghost" data-act="draft" data-id="${id}">Save draft</button></div>
+  <p class="mute small" style="margin:12px 0 0">${m&&hasBody(m)&&!m.sealed?'Draft saved. Only you can see it. If time runs out, your saved draft counts as your first take.':'If time runs out, your last saved draft counts as your first take.'}</p></form>`;
+}
+function myFirst(id,w){
+  const g=gate();if(g)return g;
+  const m=S.mine['review-'+id]||{},now=Date.now(),dl=deadline(w,m.watchedAt);
+  if(m.sealed)return`<div class="card sealed"><span class="seal">Sealed</span><div class="rh">${stars(m.rating,18)}${m.liked?'<span style="color:var(--acc)">'+HEART+'</span>':''}</div>${m.text?`<p class="rt">${esc(String(m.text).slice(0,220))}${String(m.text).length>220?'…':''}</p>`:''}<p class="mute small" style="margin:12px 0 0">Turned in. It goes live when the meeting wraps, the next time you open this page.</p>${!m.watchedAt||now<dl?`<div class="row"><button type="button" class="btn ghost" data-act="unseal" data-id="${id}">Unseal to edit${m.watchedAt?' ('+esc(left(dl))+')':''}</button></div>`:''}</div>`;
+  if(!m.watchedAt){
+    if(w.meetingAt&&now>=w.meetingAt)return'<p class="card">First takes closed when the meeting started. You can still add a second take after the discussion.</p>';
+    return`<div class="card"><h3 class="sub">Watched it yet?</h3><p class="mute">Press this right after your first viewing. You get ${firstH()} hours to turn in your first take, written on your own before you hear anyone else${w.meetingAt?`. The window also closes when the meeting starts (${esc(fmtWhen(w.meetingAt))})`:''}.</p><button type="button" class="btn pri" data-act="watched" data-id="${id}">I just watched it</button></div>`;
+  }
+  if(now>=dl)return hasBody(m)?'<p class="card">Time’s up. Your saved draft counts as your first take and goes live after the meeting.</p>':'<p class="card">Your first-take window closed without a review. You can still add a second take after the discussion.</p>';
+  return`<p class="timer">${esc(left(dl))} to turn in your first take</p>`+revForm(id);
+}
+function chip(id,f,v,label,on){return`<button type="button" class="tog" data-act="pick" data-kind="refl" data-f="${f}" data-v="${esc(v)}" data-id="${id}" aria-pressed="${on}">${esc(label)}</button>`}
+function reflectForm(id){
+  const v=fvK('refl',id),first=S.reviews[id+'__'+S.me],rf=S.reflections[id+'__'+S.me];
+  const tags=Array.isArray(v.tags)?v.tags:[],th=Array.isArray(v.thanks)?v.thanks:[];
+  const others=Object.keys(S.members).filter(u=>u!==S.me).sort((a,b)=>nm(a).localeCompare(nm(b)));
+  return`<form class="card" data-key="refl-${id}">${first&&Number(first.rating)?`<p class="mute small">Your first take: ${stars(first.rating,14)} Rate it again now:</p>`:'<p class="mute small">Rate it now:</p>'}${starInput(Number(v.rating)||0,id,'refl')}
+  <p class="lbl">What changed after the discussion?</p><div class="chips" role="group" aria-label="What changed">${TAGS.map(t=>chip(id,'tags',t,t,tags.includes(t))).join('')}</div>
+  <label for="xText">What did you see differently?</label><textarea id="xText" data-f="text" rows="6" maxlength="6000" placeholder="e.g. On my own I missed that the grandmother was in a cult. Once Andrew pointed it out, all the little clues came back to me.">${esc(v.text||'')}</textarea>
+  ${others.length?`<p class="lbl">Who opened your eyes?</p><div class="chips" role="group" aria-label="Who opened your eyes">${others.map(u=>chip(id,'thanks',u,nm(u),th.includes(u))).join('')}</div>`:''}
+  <label class="chk"><input type="checkbox" id="xSpoil" data-f="spoiler"${v.spoiler?' checked':''}> Contains spoilers</label>
+  <div class="row"><button type="button" class="btn pri" data-act="reflect" data-id="${id}">${rf?'Save changes':'Post second take'}</button>${rf?`<button type="button" class="btn ghost" data-act="cancelRefl" data-id="${id}">Cancel</button>`:''}</div></form>`;
+}
+function myAfter(id,w){
+  const g=gate();if(g)return g;
+  const m=S.mine['review-'+id],pub=S.reviews[id+'__'+S.me],rf=S.reflections[id+'__'+S.me],ra=reflectAt(w);
+  let h='<h3 class="sub">Your first take</h3>';
+  if(pub)h+=`<div class="card">${revCard(pub,true)}</div>`;
+  else if(m&&(m.sealed||(m.watchedAt&&hasBody(m)))&&!m.publishedAt)h+='<p class="card">Publishing your first take…</p>';
+  else h+='<p class="mute">You didn’t turn in a first take this week.</p>';
+  h+='<h3 class="sub">Your second take</h3>';
+  if(Date.now()<ra)return h+`<div class="card"><p style="margin:0">Opens ${esc(fmtWhen(ra))} (${esc(until(ra))}). Let the discussion sink in, then come back and say what changed.</p></div>`;
+  if(rf&&S.editing!==id)return h+`<div class="card">${afterBlock(rf,pub)}<div class="row"><button type="button" class="btn ghost" data-act="editRefl" data-id="${id}">Edit second take</button></div></div>`;
+  return h+reflectForm(id);
+}
+function spoil(t,sp){t=String(t||'');return t?(sp?`<details><summary>May contain spoilers. Show it</summary><p class="rt">${esc(t)}</p></details>`:`<p class="rt">${esc(t)}</p>`):''}
+function afterBlock(rf,first){
+  const a=Number(first?.rating)||0,b=Number(rf.rating)||0,d=a&&b?b-a:null;
+  const badge=d===null?'':d===0?'<span class="delta">Same rating</span>':`<span class="delta ${d>0?'up':'down'}">${d>0?'+':'−'}${fmtR(Math.abs(d))} ★</span>`;
+  const tags=(Array.isArray(rf.tags)?rf.tags:[]).filter(t=>typeof t==='string').slice(0,8);
+  const th=(Array.isArray(rf.thanks)?rf.thanks:[]).filter(u=>typeof u==='string').slice(0,10);
+  return`<div class="after"><h4>After the discussion ${stars(b,14)}${badge}</h4>${tags.length?`<div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}${spoil(rf.text,rf.spoiler)}${th.length?`<p class="small mute" style="margin:8px 0 0">Thanks to ${th.map(u=>`<b style="color:var(--ink)">${esc(nm(u))}</b>`).join(', ')}</p>`:''}</div>`;
+}
+function revCard(r,bare){
+  return`<article class="rev"${bare?' style="border:0;padding:0"':''}>${avatar(r.uid,44)}<div><div class="rh"><span>First take by <b>${esc(nm(r.uid))}</b></span>${stars(r.rating)}${r.liked?'<span style="color:var(--acc)" title="Liked">'+HEART+'</span>':''}${r.rewatch?'<span title="Would rewatch">'+LOOP+'</span>':''}</div>${spoil(r.text,r.spoiler)}</div></article>`;
+}
+function personCard(u,id){
+  const r=S.reviews[id+'__'+u],rf=S.reflections[id+'__'+u];
+  return`<article class="rev">${avatar(u,44)}<div>${r?`<div class="rh"><span>First take by <b>${esc(nm(u))}</b></span>${stars(r.rating)}${r.liked?'<span style="color:var(--acc)" title="Liked">'+HEART+'</span>':''}${r.rewatch?'<span title="Would rewatch">'+LOOP+'</span>':''}</div>${spoil(r.text,r.spoiler)}`:`<div class="rh"><span><b>${esc(nm(u))}</b> didn’t turn in a first take</span></div>`}${rf?afterBlock(rf,r):''}</div></article>`;
+}
+function turnedList(id,w){
+  const mem=Object.keys(S.members);
+  if(!mem.length)return'<p class="mute">No members yet.</p>';
+  const st=u=>{const t=S.turned[id+'__'+u];if(!t)return['Hasn’t watched yet',''];if(t.sealed!==false)return[CHECK+' Turned in','ok'];const dl=deadline(w,t.watchedAt);return Date.now()<dl?['Writing, '+esc(left(dl)),'wip']:['Time’s up',''];};
+  const done=mem.filter(u=>st(u)[1]==='ok').length;
+  return`<p><b>${done} of ${mem.length}</b> turned in</p><div class="meter"><i style="width:${done/mem.length*100}%"></i></div><ul class="tl">${mem.sort((a,b)=>nm(a).localeCompare(nm(b))).map(u=>{const[s,c]=st(u);return`<li>${avatar(u,32)}<span class="n">${esc(nm(u))}${u===S.me?' (you)':''}</span><span class="st ${c}">${s}</span></li>`}).join('')}</ul>`;
+}
+function statsBlock(list,refl){
+  const rated=list.filter(r=>Number(r.rating)>0),avg=rated.length?rated.reduce((s,r)=>s+Number(r.rating),0)/rated.length/2:0;
+  const bins=Array(10).fill(0);rated.forEach(r=>bins[Math.min(10,Math.max(1,Math.round(r.rating)))-1]++);const mx=Math.max(1,...bins);
+  const likes=list.filter(r=>r.liked).length;
+  const pairs=refl.map(x=>[Number(S.reviews[x.weekId+'__'+x.uid]?.rating)||0,Number(x.rating)||0]).filter(([a,b])=>a&&b);
+  const moved=pairs.filter(([a,b])=>a!==b).length,shift=pairs.length?pairs.reduce((s,[a,b])=>s+b-a,0)/pairs.length/2:0;
+  const n=(v,t)=>`<b style="font-size:28px;font-family:Fraunces,serif">${v}</b> <span class="mute">${t}</span>`;
+  return`<div class="stats"><div><div class="big">${rated.length?avg.toFixed(1):'–'}</div><span class="mute">First-take average of 5</span></div>
+  <div>${n(list.length,'first take'+(list.length===1?'':'s'))}<br>${n(refl.length,'second take'+(refl.length===1?'':'s'))}<br>${n(moved,'changed their rating')}${pairs.length&&shift?`<br><span class="mute small">Average shift after discussion: ${shift>0?'+':'−'}${Math.abs(shift).toFixed(1)} ★</span>`:''}<br>${n(likes,'like'+(likes===1?'':'s'))}</div>
+  <div class="hist-wrap"><div class="hist" role="img" aria-label="Spread of first-take ratings">${bins.map((c,i)=>`<div class="${c===mx&&c?'on':''}" style="height:${c/mx*100}%" title="${(i+1)/2} stars: ${c}"></div>`).join('')}</div><div class="hl"><span>½</span><span>★★★★★</span></div></div></div>`;
+}
+function weekView(id,cur){
+  const w=S.weeks[id],n=weekNum(id),d=parseYmd(id),e=new Date(d);e.setDate(d.getDate()+6);
+  const span=`${fmtDay(d)} – ${fmtDay(e)}`;
+  const stale=S.stale&&!S.ready.weeks?'<div class="wrap"><p class="note">Still reaching the club’s data. What you see may be out of date.</p></div>':'';
+  if(!w)return stale+(cur?drawHero(id,n,span):`<section class="band"><div class="wrap"><h1>Week of ${esc(span)}</h1><p class="mute" style="margin-top:12px">No film was logged this week.</p><a class="btn" href="#diary">Back to the diary</a></div></section>`)+steps(0);
+  if(!w.film||S.editFilm===id)return stale+pickHero(id,w,n,span)+(w.film?'':steps(1));
+  if(!revealed(w)){
+    const ra=revealAt(w);
+    return stale+filmHero(id,w,n,span)+`<section class="band alt"><div class="wrap two"><div><h2>Your first take</h2><p class="mute">Your honest reaction from watching it on your own, before the discussion. It stays sealed until the meeting wraps${ra?` (${esc(fmtWhen(ra))})`:''} or the host publishes early. Nobody else can read it before then, the host included.</p>${myFirst(id,w)}</div><div><h2>Turned in</h2>${turnedList(id,w)}</div></div></section>`+steps(w.meetingAt&&Date.now()>=w.meetingAt?3:2);
+  }
+  const list=Object.values(S.reviews).filter(r=>r.weekId===id).sort((a,b)=>(a.at||0)-(b.at||0));
+  const refl=Object.values(S.reflections).filter(r=>r.weekId===id);
+  const uids=[...new Set([...list.map(r=>r.uid),...refl.map(r=>r.uid)])].filter(u=>typeof u==='string'&&u!==S.me);
+  const open=Date.now()>=reflectAt(w);
+  return stale+filmHero(id,w,n,span)+`<section class="band"><div class="wrap">${statsBlock(list,refl)}</div></section><section class="band alt"><div class="wrap two"><div><h2>The club’s takes</h2>${uids.length?uids.map(u=>personCard(u,id)).join(''):'<p class="mute">No one else’s first take is up yet. Sealed takes post as each member opens the page after the meeting.</p>'}</div><div>${myAfter(id,w)}</div></div></section>`+steps(open?5:4);
+}
+function diaryView(){
+  const ws=Object.entries(S.weeks).filter(([,w])=>w&&w.film).sort((a,b)=>b[0].localeCompare(a[0]));
+  const all=Object.values(S.reviews),rated=all.filter(r=>Number(r.rating)>0);
+  const avg=rated.length?(rated.reduce((s,r)=>s+Number(r.rating),0)/rated.length/2).toFixed(1):'–';
+  const gc={};ws.forEach(([,w])=>gc[w.genre]=(gc[w.genre]||0)+1);const gl=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,8),gm=Math.max(1,...gl.map(g=>g[1]));
+  const avgOf=id=>{const r=all.filter(x=>x.weekId===id&&Number(x.rating)>0);return r.length?Math.round(r.reduce((s,x)=>s+Number(x.rating),0)/r.length):0};
+  return`<section class="band"><div class="wrap"><h1>The club diary</h1>
+  <div class="figs"><div><b>${ws.length}</b><span>films watched</span></div><div><b>${all.length}</b><span>first takes</span></div><div><b>${Object.keys(S.reflections).length}</b><span>second takes</span></div><div><b>${Object.values(S.reflections).filter(x=>{const a=Number(S.reviews[x.weekId+'__'+x.uid]?.rating)||0;return a&&Number(x.rating)&&a!==Number(x.rating)}).length}</b><span>ratings changed by discussion</span></div><div><b>${avg}</b><span>first-take average of 5</span></div><div><b>${Object.keys(gc).length}</b><span>genres covered</span></div></div>
+  ${ws.length?`<div class="dgrid">${ws.map(([id,w])=>{const rv=revealed(w),a=avgOf(id);return`<a class="dcard" href="#week-${esc(id)}"><div class="poster">${poster(w.film.title,w.genre,w.film.year)}</div><b>${esc(w.film.title)}</b><span>${esc(w.genre)} · ${esc(nm(w.hostId))}</span><span>${rv?(a?stars(a,14):'No ratings'):'Reviews sealed'}</span></a>`}).join('')}</div>`:'<p class="mute">Watched films land here, poster first, with the club’s average rating once reviews publish. Draw this week’s host to start.</p><a class="btn pri" href="#this-week">Go to this week</a>'}
+  </div></section>${gl.length?`<section class="band alt"><div class="wrap"><h2>Genres so far</h2>${gl.map(([g,c])=>`<div class="gbar"><span>${esc(g)}</span><i style="width:${c/gm*100}%"></i><b>${c}</b></div>`).join('')}</div></section>`:''}`;
+}
+function membersView(){
+  const mem=Object.entries(S.members).sort((a,b)=>nm(a[0]).localeCompare(nm(b[0])));
+  const hosted=u=>Object.values(S.weeks).filter(w=>w.hostId===u).length;
+  const revs=u=>Object.values(S.reviews).filter(r=>r.uid===u);
+  return`<section class="band"><div class="wrap"><h1>Members</h1><p class="lede mute">${mem.length?`${mem.length} in the club. Everyone here is in the weekly host draw.`:'Nobody has joined yet.'}</p>
+  ${S.me&&S.canWrite?`<h2 style="margin-top:28px">${S.members[S.me]?'Your profile':'Join the club'}</h2>${joinForm(false)}`:''}
+  ${mem.length?`<div class="mgrid" style="margin-top:32px">${mem.map(([u,m])=>{const r=revs(u).filter(x=>Number(x.rating)>0),a=r.length?(r.reduce((s,x)=>s+Number(x.rating),0)/r.length/2).toFixed(1):'–';return`<div class="card mc">${avatar(u,56)}<div><h3>${esc(nm(u))}</h3>${m.discord?`<p class="mute small" style="margin:2px 0 0">@${esc(String(m.discord).replace(/^@/,''))} on Discord</p>`:''}${m.fav?`<p class="small" style="margin:6px 0 0">Favourite: <b>${esc(m.fav)}</b></p>`:''}<div class="nums"><span><b>${hosted(u)}</b>hosted</span><span><b>${revs(u).length}</b>first takes</span><span><b>${Object.values(S.reflections).filter(x=>x.uid===u).length}</b>second takes</span><span><b>${a}</b>avg given</span></div>${S.owner&&u!==S.me?`<button type="button" class="btn ghost" style="margin-top:12px" data-act="rm" data-id="${esc(u)}">Remove from club</button>`:''}</div></div>`}).join('')}</div>`:''}
+  </div></section>`;
+}
+function clubView(){
+  const s={name:'',discordInvite:'',voiceLink:'',meetDay:4,meetTime:'20:00',meetMins:120,...S.settings,...S.forms.club};
+  const gs=S.forms.club?.genresTxt??genres().join('\n');
+  if(!S.admin)return`<section class="band"><div class="wrap"><h1>Club setup</h1><p class="lede mute">Only the club’s owner and editors can change these.</p>
+  <div class="figs"><div><b>${esc(DAYS[s.meetDay]||'Friday')}</b><span>usual meeting day</span></div><div><b>${esc(s.meetTime)}</b><span>meeting time</span></div><div><b>${esc(s.meetMins)}</b><span>minutes until first takes publish</span></div><div><b>${firstH()} h</b><span>to write a first take after watching</span></div><div><b>${reflH()} h</b><span>after the meeting, second takes open</span></div></div>
+  <div class="row">${discordLinks({})}</div><h2 style="margin-top:32px">Genre pool</h2><p>${genres().map(esc).join(' · ')}</p></div></section>`;
+  return`<section class="band"><div class="wrap two"><div><h1>Club setup</h1><p class="lede mute">Connect your Discord server and set the usual meeting. Hosts can still move any week’s meeting.</p>
+  <form data-key="club">
+  <label for="cName">Club name</label><input type="text" id="cName" data-f="name" maxlength="60" value="${esc(s.name)}" placeholder="cinémaly">
+  <label for="cInv">Discord server invite link</label><input type="url" id="cInv" data-f="discordInvite" maxlength="300" value="${esc(s.discordInvite)}" placeholder="https://discord.gg/…">
+  <label for="cVc">Voice channel link</label><input type="url" id="cVc" data-f="voiceLink" maxlength="300" value="${esc(s.voiceLink)}" placeholder="https://discord.com/channels/…">
+  <p class="mute small" style="margin-top:6px">In Discord, right-click the voice channel and choose Copy Link.</p>
+  <div class="grid2"><div><label for="cDay">Meeting day</label><select id="cDay" data-f="meetDay">${DAYS.map((d,i)=>`<option value="${i}"${+s.meetDay===i?' selected':''}>${d}</option>`).join('')}</select></div>
+  <div><label for="cTime">Time</label><input type="time" id="cTime" data-f="meetTime" value="${esc(s.meetTime)}"></div>
+  <div><label for="cMins">Meeting length (min), then first takes publish</label><input type="number" id="cMins" data-f="meetMins" min="15" max="600" value="${esc(s.meetMins)}"></div>
+  <div><label for="cFirst">Hours to write a first take after watching</label><input type="number" id="cFirst" data-f="firstHrs" min="1" max="168" value="${esc(s.firstHrs??24)}"></div>
+  <div><label for="cRefl">Hours after the meeting until second takes open</label><input type="number" id="cRefl" data-f="reflectHrs" min="0" max="168" value="${esc(s.reflectHrs??24)}"></div></div>
+  <label for="cGen">Genre pool, one per line</label><textarea id="cGen" data-f="genresTxt" rows="10">${esc(gs)}</textarea>
+  <div class="row"><button type="button" class="btn pri" data-act="settings">Save club setup</button></div></form></div>
+  <div><h2>Discord buttons</h2><p class="mute">These show on every week’s page.</p><div class="row">${discordLinks({})}</div>
+  <h2 style="margin-top:32px">Copy-ready posts</h2><p class="mute">Each week has a Copy Discord announcement button. After the meeting it becomes a recap of everyone’s first and second takes to paste into your channel.</p></div></div></section>`;
+}
+function render(){
+  if(S.spinning){S.pending=true;return}
+  clip=0;const r=route();
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.r===r.v&&(r.v!=='week'||r.cur)));
+  $('#clubName').textContent=S.settings.name||'cinémaly';
+  app.innerHTML=S.status!=='live'?statusView():r.v==='week'?weekView(r.id,r.cur):r.v==='diary'?diaryView():r.v==='members'?membersView():clubView();
+}
+function typing(){const a=document.activeElement;return a&&app.contains(a)&&a.matches('input,textarea,select')}
+function schedule(){if(typing()||S.spinning){S.pending=true}else{S.pending=false;render()}autoPublish()}
+app.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending&&!typing())schedule()},0));
+
+/* ---------- actions ---------- */
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,3800)}
+function fail(e){if(e&&e.code==='invalid_argument'&&/permission|level|write/i.test(e.message||'')){S.canWrite=false;render()}toast(e&&e.code==='quota_exceeded'?'The club’s storage is full.':'Couldn’t save that. '+(e&&e.message?e.message:'Try again.'))}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into your Discord channel.')}catch{$('#copyBox').hidden=false;const ta=$('#copyTa');ta.value=t;ta.focus();ta.select()}}
+$('#copyClose').onclick=()=>$('#copyBox').hidden=true;
+const clean=v=>({rating:Math.max(0,Math.min(10,Number(v.rating)||0)),liked:!!v.liked,rewatch:!!v.rewatch,spoiler:!!v.spoiler,text:String(v.text||'').slice(0,6000)});
+const mineRef=id=>S.db.doc(`data/users/${S.me}/review-${id}`);
+function defMeet(id){const d=parseYmd(id);d.setDate(d.getDate()+(Number(S.settings.meetDay??4)||0));const[h,m]=String(S.settings.meetTime||'20:00').split(':').map(Number);d.setHours(h||20,m||0,0,0);return d.getTime()}
+function animate(mem,gl,host,genre){return new Promise(res=>{const h=$('#slotHost'),g=$('#slotGenre');if(!h||!g||matchMedia('(prefers-reduced-motion: reduce)').matches){if(h&&g){h.textContent=nm(host);g.textContent=genre}return setTimeout(res,300)}let t=0;const iv=setInterval(()=>{t+=80;h.textContent=nm(mem[Math.random()*mem.length|0]);g.textContent=gl[Math.random()*gl.length|0];if(t>=1800){clearInterval(iv);h.textContent=nm(host);g.textContent=genre;h.parentElement.classList.add('hit');g.parentElement.classList.add('hit');setTimeout(res,1100)}},80)})}
+async function draw(id,re){
+  if(S.spinning)return;const mem=Object.keys(S.members);if(!mem.length)return toast('Nobody has joined yet');
+  const others=Object.entries(S.weeks).filter(([k])=>k!==id).sort((a,b)=>a[0].localeCompare(b[0]));
+  const cnt=u=>others.filter(([,w])=>w.hostId===u).length,min=Math.min(...mem.map(cnt));
+  const prev=others.filter(([k])=>k<id).at(-1)?.[1],cw=S.weeks[id],skip=[prev?.hostId,re?cw?.hostId:null];
+  let pool=mem.filter(u=>cnt(u)===min);
+  if(pool.some(u=>!skip.includes(u)))pool=pool.filter(u=>!skip.includes(u));else if(mem.some(u=>!skip.includes(u)))pool=mem.filter(u=>!skip.includes(u));
+  const host=pool[Math.random()*pool.length|0],gl=genres();
+  const recent=others.slice(-4).map(([,w])=>w.genre).concat(re?[cw?.genre]:[]);
+  let gp=gl.filter(g=>!recent.includes(g));if(!gp.length)gp=gl;
+  const genre=gp[Math.random()*gp.length|0];
+  S.spinning=true;
+  try{
+    const ref=S.db.doc('weeks/'+id),l=await ref.acquire({holder:S.me||'viewer',ttlMs:10000});
+    if(!l.acquired){toast('Someone else is drawing right now.');return}
+    const snap=await ref.get(),cur=snap.exists?snap.data():null;
+    if(!re&&cur&&cur.hostId){toast('This week was already drawn.');return}
+    if(re&&cur&&cur.film){toast('The film is already picked.');return}
+    if(!re)await animate(mem,gl,host,genre);
+    await ref.set({start:id,hostId:host,genre,drawnBy:S.me,drawnAt:Date.now(),meetingAt:defMeet(id),revealed:false});
+    toast(`${nm(host)} is hosting. Genre: ${genre}.`);
+  }finally{S.spinning=false;schedule()}
+}
+const inWindow=id=>{const w=S.weeks[id],at=S.mine['review-'+id]?.watchedAt;return!!w&&!!at&&!revealed(w)&&Date.now()<deadline(w,at)};
+const turnRef=id=>S.db.doc(`turnedin/${id}__${S.me}`);
+async function saveMine(id,sealed){const m=S.mine['review-'+id]||{},v=clean(fv(id));await mineRef(id).set({...v,weekId:id,watchedAt:m.watchedAt||null,sealed,updatedAt:Date.now()})}
+async function autoPublish(){
+  if(!S.db||!S.me||!S.canWrite||!S.ready.mine||!S.ready.weeks||!S.ready.reviews)return;
+  for(const[k,r]of Object.entries(S.mine)){
+    if(!k.startsWith('review-')||r.publishedAt||S.busy.has(k))continue;
+    if(!(r.sealed||(r.watchedAt&&hasBody(r))))continue;
+    const id=String(r.weekId||k.slice(7));if(!revealed(S.weeks[id]))continue;
+    S.busy.add(k);
+    try{if(!S.reviews[id+'__'+S.me])await S.db.doc(`reviews/${id}__${S.me}`).set({...clean(r),weekId:id,uid:S.me,watchedAt:r.watchedAt||null,at:Date.now()});await mineRef(id).update({publishedAt:Date.now()})}
+    catch(e){fail(e)}finally{S.busy.delete(k)}
+  }
+}
+const A={
+  spin:id=>draw(id,false),redraw:id=>draw(id,true),
+  star(id,b){const kind=b.dataset.kind||'rev',key=kind+'-'+id,i=+b.dataset.star,r=Number(fvK(kind,id).rating)||0;(S.forms[key]??={}).rating=r===i*2?i*2-1:i*2;b.closest('.sin').outerHTML=starInput(S.forms[key].rating,id,kind);app.querySelector(`[data-kind="${kind}"][data-star="${i}"]`)?.focus()},
+  tog(id,b){const kind=b.dataset.kind||'rev',f=b.dataset.f,n=!fvK(kind,id)[f];(S.forms[kind+'-'+id]??={})[f]=n;b.setAttribute('aria-pressed',n)},
+  pick(id,b){const kind=b.dataset.kind,f=b.dataset.f,v=b.dataset.v,cur=fvK(kind,id)[f],arr=Array.isArray(cur)?[...cur]:[],i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);(S.forms[kind+'-'+id]??={})[f]=arr;b.setAttribute('aria-pressed',i<0)},
+  async watched(id){const w=S.weeks[id];if(!w||revealed(w)||(w.meetingAt&&Date.now()>=w.meetingAt))return toast('First takes have closed for this week.');const now=Date.now();await mineRef(id).set({...(S.mine['review-'+id]||{}),weekId:id,watchedAt:now,sealed:false,updatedAt:now});await turnRef(id).set({weekId:id,uid:S.me,watchedAt:now,sealed:false});toast(`Clock started: ${left(deadline(w,now))} to turn in your first take.`)},
+  async draft(id){if(!inWindow(id))return toast('Your first-take window has closed.');await saveMine(id,false);delete S.forms['rev-'+id];toast('Draft saved. Only you can see it.')},
+  async seal(id){if(!inWindow(id))return toast('Your first-take window has closed.');const v=clean(fv(id));if(!v.rating&&!v.text.trim())return toast('Add a rating or a few words first.');const at=S.mine['review-'+id]?.watchedAt;await saveMine(id,true);await turnRef(id).set({weekId:id,uid:S.me,watchedAt:at,sealed:true,at:Date.now()});delete S.forms['rev-'+id];toast('Turned in. It stays sealed until the meeting wraps.')},
+  async unseal(id){const m=S.mine['review-'+id]||{};if(m.watchedAt&&!inWindow(id))return toast('Your first-take window has closed.');await mineRef(id).update({sealed:false});await turnRef(id).set({weekId:id,uid:S.me,watchedAt:m.watchedAt||Date.now(),sealed:false})},
+  async reflect(id){
+    const w=S.weeks[id];if(!w||Date.now()<reflectAt(w))return toast('Second takes aren’t open yet.');
+    const v=fvK('refl',id),rating=Math.max(0,Math.min(10,Number(v.rating)||0)),text=String(v.text||'').slice(0,6000);
+    if(!rating&&!text.trim())return toast('Add a rating or a few words first.');
+    const tags=(Array.isArray(v.tags)?v.tags:[]).filter(t=>TAGS.includes(t)),thanks=(Array.isArray(v.thanks)?v.thanks:[]).filter(u=>S.members[u]&&u!==S.me).slice(0,10);
+    const old=S.reflections[id+'__'+S.me];
+    await S.db.doc(`reflections/${id}__${S.me}`).set({weekId:id,uid:S.me,rating,text,spoiler:!!v.spoiler,tags,thanks,at:old?.at||Date.now(),...(old?{editedAt:Date.now()}:{})});
+    delete S.forms['refl-'+id];S.editing=null;toast('Second take posted.');schedule()},
+  editRefl(id){S.editing=id;render()},cancelRefl(id){S.editing=null;delete S.forms['refl-'+id];render()},
+  lookBtn(id){const t=S.forms['film-'+id]?.title??document.getElementById('fTitle')?.value??'';if(String(t).trim().length<2)return toast('Type a film title first.');if(S.look[id]?.q===String(t).trim())S.look[id]=null;return lookup(id,t)},
+  usePick(id,b){const L=S.look[id],m=L&&L.matches[+b.dataset.i];if(!m)return;const fm=(S.forms['film-'+id]??={});Object.assign(fm,{title:m.title,year:m.year,director:m.director,runtime:m.runtime,synopsis:m.synopsis,link:m.letterboxd||lbSearch(m.title)});S.look[id]={q:L.q,status:'picked',picked:m.title+(m.year?` (${m.year})`:''),matches:[]};lookSeq++;render()},
+  editFilm(id){S.editFilm=id;render()},cancelFilm(id){S.editFilm=null;delete S.forms['film-'+id];render()},
+  async film(id){
+    const w=S.weeks[id],f=w.film||{},v={title:f.title,year:f.year,director:f.director,runtime:f.runtime,link:f.link,note:f.note,meet:toLocalInput(w.meetingAt),event:w.discordEvent,...S.forms['film-'+id]};
+    const title=String(v.title||'').trim();if(!title)return toast('Give the film a title.');
+    for(const u of[v.link,v.event])if(u&&!safe(String(u).trim()))return toast('Links must start with https://');
+    const meet=v.meet?new Date(v.meet).getTime():w.meetingAt;
+    await S.db.doc('weeks/'+id).update({film:{title:title.slice(0,120),year:String(v.year||'').slice(0,4),director:String(v.director||'').trim().slice(0,80),runtime:String(v.runtime||'').slice(0,3),synopsis:String(v.synopsis||'').trim().slice(0,400),link:String(v.link||'').trim(),note:String(v.note||'').trim().slice(0,600)},meetingAt:Number.isFinite(meet)?meet:defMeet(id),discordEvent:String(v.event||'').trim()});
+    S.editFilm=null;delete S.forms['film-'+id];toast('Pick locked in.');schedule();
+  },
+  async wrap(id){await S.db.doc('weeks/'+id).update({revealed:true,wrappedAt:Date.now()});toast('Meeting wrapped. First takes are publishing.')},
+  async join(){const old=S.members[S.me]||{},v={...old,...S.forms.join};await S.db.doc('members/'+S.me).set({discord:String(v.discord||'').trim().slice(0,40),fav:String(v.fav||'').trim().slice(0,80),joinedAt:old.joinedAt||Date.now()});delete S.forms.join;toast(old.joinedAt?'Profile saved.':'Welcome to the club.');schedule()},
+  async rm(id,b){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Click again to remove';return}await S.db.doc('members/'+id).delete();toast('Removed from the club.')},
+  async settings(){const s={name:'',discordInvite:'',voiceLink:'',meetDay:4,meetTime:'20:00',meetMins:120,firstHrs:24,reflectHrs:24,...S.settings,...S.forms.club};
+    for(const u of[s.discordInvite,s.voiceLink])if(u&&!safe(String(u).trim()))return toast('Links must start with https://');
+    const gl=String(S.forms.club?.genresTxt??genres().join('\n')).split('\n').map(x=>x.trim()).filter(Boolean).slice(0,80);
+    const rh=Number(s.reflectHrs);
+    await S.db.doc('club/settings').set({name:String(s.name||'').trim().slice(0,60),discordInvite:String(s.discordInvite||'').trim(),voiceLink:String(s.voiceLink||'').trim(),meetDay:Math.min(6,Math.max(0,+s.meetDay||0)),meetTime:String(s.meetTime||'20:00'),meetMins:Math.min(600,Math.max(15,+s.meetMins||120)),firstHrs:Math.min(168,Math.max(1,+s.firstHrs||24)),reflectHrs:Number.isFinite(rh)?Math.min(168,Math.max(0,rh)):24,genres:gl.length?gl:GENRES});
+    delete S.forms.club;toast('Club setup saved.');schedule()},
+  copyPost(id){const w=S.weeks[id],f=w.film,vc=safe(S.settings.voiceLink)||safe(w.discordEvent)||safe(S.settings.discordInvite);
+    copy([`${S.settings.name||'cinémaly'}, week ${weekNum(id)}`,`Host: ${nm(w.hostId)} | Genre: ${w.genre}`,`This week: ${f.title}${f.year?` (${f.year})`:''}${f.director?`, dir. ${f.director}`:''}${f.runtime?`, ${f.runtime} min`:''}`,f.note?`Why: ${f.note}`:'',w.meetingAt?`Meeting: ${fmtWhen(w.meetingAt)}${vc?` ${vc}`:''}`:'',`After you watch, press "I just watched it" on the site. You get ${firstH()} hours to turn in a sealed first take. First takes go live after the meeting, and second takes open ${reflH()?reflH()+' hours after it':'right after it'}.`].filter(Boolean).join('\n'))},
+  copyRecap(id){const w=S.weeks[id],f=w.film,list=Object.values(S.reviews).filter(r=>r.weekId===id),rated=list.filter(r=>Number(r.rating)>0);
+    const avg=rated.length?(rated.reduce((s,r)=>s+Number(r.rating),0)/rated.length/2).toFixed(1):'–';
+    const refl=Object.values(S.reflections).filter(r=>r.weekId===id);
+    const uids=[...new Set([...list.map(r=>r.uid),...refl.map(r=>r.uid)])];
+    const line=u=>{const r=S.reviews[id+'__'+u],x=S.reflections[id+'__'+u];let s=`${nm(u)}: ${r?(txtStars(r.rating)||'no rating')+(r.liked?' (liked)':''):'no first take'}`;if(x){s+=` → ${txtStars(x.rating)||'no rating'} after the discussion`;const tg=(Array.isArray(x.tags)?x.tags:[]).filter(t=>typeof t==='string');if(tg.length)s+=` [${tg.join(', ')}]`;const th=(Array.isArray(x.thanks)?x.thanks:[]).map(nm);if(th.length)s+=`, thanks to ${th.join(', ')}`}if(r&&r.text&&!r.spoiler)s+=`\n  "${String(r.text).replace(/\s+/g,' ').slice(0,140)}${String(r.text).length>140?'…':''}"`;return s};
+    copy([`First takes are up: ${f.title}${f.year?` (${f.year})`:''}, picked by ${nm(w.hostId)} (${w.genre})`,`First-take average ${avg}/5 from ${list.length} member${list.length===1?'':'s'}${refl.length?`, ${refl.length} second take${refl.length===1?'':'s'} so far`:''}`,'',...uids.map(line)].join('\n'))}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||!A[b.dataset.act])return;e.preventDefault();Promise.resolve().then(()=>A[b.dataset.act](b.dataset.id,b)).catch(fail)});
+app.addEventListener('input',e=>{const el=e.target,f=el.dataset.f,form=el.closest('form[data-key]');if(!f||!form)return;(S.forms[form.dataset.key]??={})[f]=el.type==='checkbox'?el.checked:el.value;if(el.id==='fTitle'&&S.sample&&S.lookOK){const id=form.dataset.key.slice(5);clearTimeout(lookTimer);lookTimer=setTimeout(()=>lookup(id,el.value),1100)}});
+app.addEventListener('submit',e=>e.preventDefault());
+addEventListener('hashchange',()=>{S.editFilm=null;S.editing=null;render();scrollTo(0,0)});
+
+/* ---------- data ---------- */
+async function names(){
+  if(!S.user)return;
+  const ids=new Set([S.me,...Object.keys(S.members),...Object.values(S.weeks).map(w=>w.hostId),...Object.values(S.reviews).map(r=>r.uid),...Object.values(S.reflections).flatMap(r=>[r.uid,...(Array.isArray(r.thanks)?r.thanks:[])])].filter(x=>typeof x==='string'&&x));
+  const need=[...ids].filter(i=>!(i in S.names));if(!need.length)return;
+  need.forEach(i=>S.names[i]='');
+  try{const ps=await S.user.profiles(need);need.forEach(i=>S.names[i]=ps?.[i]?.name||'')}catch{}
+  schedule();
+}
+function listen(ref,key,fn){
+  const t=setTimeout(()=>{if(!S.ready[key]){S.stale=true;schedule()}},10000);
+  ref.onSnapshot(s=>{fn(s);if(!s.metadata.fromCache){S.ready[key]=true;clearTimeout(t)}names();schedule()},e=>{clearTimeout(t);S.ready[key]=true;if(e.code!=='revoked')toast('Lost connection to part of the club data.');schedule()});
+}
+const toMap=s=>Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
+async function start(){
+  const C=window.claude;
+  const slow=setTimeout(()=>{if(S.status==='connecting'){S.status='slow';render()}},10000);
+  if(!C||!C.use){clearTimeout(slow);S.status='nodb';return render()}
+  const[db,user]=await Promise.all([C.use('db'),C.use('user')]);
+  clearTimeout(slow);
+  if(!db){S.status='nodb';return render()}
+  S.db=db;S.user=user;
+  if(user){S.me=await user.id();S.owner=(await user.isOwner())??false;S.admin=(await user.canEdit())??false;const cw=await user.can('data.write');S.canWrite=cw!==false&&!!S.me}
+  else S.canWrite=false;
+  S.status='live';render();
+  C.use('sample').then(async s=>{if(!s)return;S.sample=s;try{S.sampleSearch=!!(await s.limits())?.webSearch}catch{}schedule()}).catch(()=>{});
+  listen(db.doc('club/settings'),'settings',s=>{S.settings=s.exists?{...s.data()}:{}});
+  listen(db.collection('members'),'members',s=>{S.members=toMap(s)});
+  listen(db.collection('weeks'),'weeks',s=>{S.weeks=toMap(s)});
+  listen(db.collection('reviews'),'reviews',s=>{S.reviews=toMap(s)});
+  listen(db.collection('turnedin'),'turned',s=>{S.turned=toMap(s)});
+  listen(db.collection('reflections'),'refl',s=>{S.reflections=toMap(s)});
+  if(S.me)listen(db.collection('data/users/'+S.me),'mine',s=>{S.mine=toMap(s)});
+  setInterval(schedule,60000);
+}
+render();
+start().catch(()=>{S.status='nodb';render()});
+}
+</script>
+</body>
+</html>
